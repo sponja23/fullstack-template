@@ -3,7 +3,7 @@ import type { Pool } from "pg";
 import { type App, type UserCaller, buildApp } from "../src/app.ts";
 import { type Auth, buildAuth } from "../src/auth/factory.ts";
 import { type Database, buildDb } from "../src/db/factory.ts";
-import type { EmailSender } from "../src/email/email-sender.ts";
+import type { EmailSender } from "../src/ports/email-sender.port.ts";
 import { closePool } from "./database.ts";
 import { FakeEmailSender } from "./fake-email-sender.ts";
 import { type DbProvisioner, provisionFromSharedTemplate } from "./provisioning.ts";

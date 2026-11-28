@@ -1,12 +1,12 @@
 import { expect } from "vitest";
-import { ClientNotFoundError } from "../../src/routes/client/client.errors.ts";
-import { ClientRepository } from "../../src/routes/client/client.repository.ts";
-import { InvoiceNotFoundError } from "../../src/routes/invoice/invoice.errors.ts";
-import { InvoiceRepository } from "../../src/routes/invoice/invoice.repository.ts";
-import { ProjectNotFoundError } from "../../src/routes/project/project.errors.ts";
-import { ProjectRepository } from "../../src/routes/project/project.repository.ts";
-import { TimeEntryNotFoundError } from "../../src/routes/time-entry/time-entry.errors.ts";
-import { TimeEntryRepository } from "../../src/routes/time-entry/time-entry.repository.ts";
+import { ClientNotFoundError } from "../../src/resources/client/client.errors.ts";
+import { ClientRepository } from "../../src/resources/client/client.repository.ts";
+import { InvoiceNotFoundError } from "../../src/resources/invoice/invoice.errors.ts";
+import { InvoiceRepository } from "../../src/resources/invoice/invoice.repository.ts";
+import { ProjectNotFoundError } from "../../src/resources/project/project.errors.ts";
+import { ProjectRepository } from "../../src/resources/project/project.repository.ts";
+import { TimeEntryNotFoundError } from "../../src/resources/time-entry/time-entry.errors.ts";
+import { TimeEntryRepository } from "../../src/resources/time-entry/time-entry.repository.ts";
 import { apiTestSuite } from "../suite.ts";
 
 const missingId = "00000000-0000-4000-8000-000000000000";
