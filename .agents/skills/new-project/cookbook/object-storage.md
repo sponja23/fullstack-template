@@ -4,8 +4,8 @@
 
 ## Steps
 
-1. **Port in the core.** `packages/backend/src/storage/object-storage.ts` declares `ObjectStorage`: `put`, `delete`, `presignGet(key)`, `presignPut(key, contentType)`. Keys are prefixed by the tenant id, and the service that hands out a URL authorizes the caller first. An in-memory fake lives under `packages/backend/test/` and is the harness default.
-2. **S3 adapter.** `pnpm --filter @repo/backend add @aws-sdk/client-s3 @aws-sdk/s3-request-presigner --save-catalog`. `S3ObjectStorage` beside the port, built by a `buildObjectStorage(config)` the api calls from env: endpoint, region, bucket, access key, secret, and `forcePathStyle` (RustFS needs it). Objects are put with `Cache-Control: public, max-age=31536000, immutable`; a key is never rewritten, a changed file is a new key.
+1. **Port in the core.** `packages/backend/src/ports/object-storage.port.ts` declares `ObjectStorage`: `put`, `delete`, `presignGet(key)`, `presignPut(key, contentType)`. Keys are prefixed by the tenant id, and the service that hands out a URL authorizes the caller first. An in-memory fake lives under `packages/backend/test/` and is the harness default.
+2. **S3 adapter in the api.** `pnpm --filter @repo/api add @aws-sdk/client-s3 @aws-sdk/s3-request-presigner --save-catalog`. `apps/api/src/s3-object-storage.adapter.ts` implements the port as `S3ObjectStorage`, which `server.ts` constructs from env and passes to `buildApp`: endpoint, region, bucket, access key, secret, and `forcePathStyle` (RustFS needs it). Objects are put with `Cache-Control: public, max-age=31536000, immutable`; a key is never rewritten, a changed file is a new key.
 3. **Deterministic presigning.** A presigned URL embeds its signing time, so a URL minted per request is a new URL per request and the browser cache never hits. Sign with `signingDate` rounded down to a fixed window and `expiresIn` longer than the window, so every mint inside the window yields the same URL:
 
    ```ts

@@ -8,7 +8,7 @@ import * as apiKeySchema from "../db/schema/api-key.schema.ts";
 import * as authSchema from "../db/schema/auth.schema.ts";
 import * as orgSchema from "../db/schema/organizations.schema.ts";
 import type { Database } from "../db/factory.ts";
-import type { EmailSender } from "../email/email-sender.ts";
+import type { EmailSender } from "../ports/email-sender.port.ts";
 import { roles } from "./access.ts";
 import { ruledOrganization } from "./organization-rules.ts";
 import { revokeMemberSessions } from "./session-revocation.ts";

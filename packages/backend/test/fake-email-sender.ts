@@ -1,5 +1,5 @@
-import { outgoingEmailSchema } from "../src/email/email-sender.ts";
-import type { EmailSender, OutgoingEmail } from "../src/email/email-sender.ts";
+import { outgoingEmailSchema } from "../src/ports/email-sender.port.ts";
+import type { EmailSender, OutgoingEmail } from "../src/ports/email-sender.port.ts";
 
 export class FakeEmailSender implements EmailSender {
     readonly sent: OutgoingEmail[] = [];

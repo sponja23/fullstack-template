@@ -11,9 +11,26 @@
 
 ## Architecture
 
+### Source layout
+
+`src/` holds a closed set, each entry named for its role: `app.ts`, `index.ts`, `auth/`, `db/`, `errors/`, `lib/`, `ports/`, `resources/`, and `trpc/`. New code goes inside one of them, by the first test it passes:
+
+1. It extends `auth/`, `db/`, `errors/`, or `trpc/`, such as a procedure builder, a column helper, or an error base: that folder.
+2. It is a port whose interface mentions no domain type: `ports/<name>.port.ts`.
+3. It is pure code a second folder needs: `lib/`.
+4. Anything else: `resources/<name>/`, with or without a router.
+
+Adding an entry to the set takes an edit to this list and an ADR in the same PR.
+
+Only `app.ts` and `index.ts` import from `resources/` from outside it, so a table, an error base, or a port never depends on the domain.
+
+A port file holds the interface, its boundary schema, and a stand-in adapter that needs no vendor package, as `ports/email-sender.port.ts` holds `LoggingEmailSender`. A port that needs a second file becomes `ports/<capability>/`. An adapter that needs a vendor package lives in the app that constructs it as `<impl>-<name>.adapter.ts`, or in its own package once two apps need it. A port whose interface takes a resource's types lives in that resource. Fakes that only tests use live under `test/`.
+
+A `lib/` module holds only functions, constants, Zod schemas, and types, and imports nothing from `src/`. Whatever `buildApp` constructs or a test substitutes is a port or a resource instead. A module stays beside its consumer until a second folder needs it.
+
 ### Controller–Service–Repository
 
-Each domain resource lives under `src/routes/<resource>/` with up to three layers:
+Each domain resource lives under `src/resources/<resource>/` with up to three layers:
 
 - Repository (`*.repository.ts`) is the only layer touching the database. It extends `DatabaseRepository`. A method that must run in a transaction takes `tx: Transaction`; one sometimes called in one takes `executor: DatabaseExecutor = this.database`. The repository translates database signals only it can decode into domain errors. Method names carry absence semantics: `find*`/`resolve*` ask and return a total value, while `require*` asserts and throws; add a `require*` only when every caller of the asking form already performs the same throw.
 - Service (`*.service.ts`) owns domain logic and orchestrates repositories. It opens transactions with the injected `TransactionRunner` (`db/transaction.ts`) and registers post-commit work with `scope.afterCommit`.
@@ -29,7 +46,7 @@ A rule on a field better-auth receives is enforced in that plugin's `before*` ho
 
 ### Where boundary schemas live
 
-A schema that crosses the wire, such as a router's input, lives in `@repo/protocol` and the router imports it; `packages/protocol/AGENTS.md` holds its rules. Any other Zod schema is co-located with its consumer, and promoted to `src/lib/` only when multiple resource modules share it. Keep cross-cutting concerns in named directories rather than loose under `routes/`.
+A schema that crosses the wire, such as a router's input, lives in `@repo/protocol` and the router imports it; `packages/protocol/AGENTS.md` holds its rules. Any other Zod schema is co-located with its consumer.
 
 ### Boundaries are schemas; types are derived
 
@@ -48,7 +65,7 @@ Choose the narrowest procedure that guarantees a resolver's context. Build new p
 
 `buildApp` constructs the graph once: repositories take the database, services take repositories, and routers take services and procedures. It returns routers, the context factory, and typed caller factories for tests and scripts.
 
-Environment is read only in `apps/api/src/env.ts`; the parsed values enter `buildDb`, `buildAuth`, and `buildApp`. The backend stays Hono-free. `apps/api/src/server.ts` owns HTTP and concrete adapters.
+Environment is read only in `apps/api/src/env.ts`; the parsed values enter `buildDb`, `buildAuth`, and `buildApp`. The backend stays Hono-free. `apps/api/src/server.ts` owns HTTP and constructs the adapters.
 
 `EmailSender` is the outbound email port. `buildAuth` receives it for invitations and password resets. The API uses `LoggingEmailSender`; a project may replace that adapter without changing the backend.
 
