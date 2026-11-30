@@ -37,6 +37,12 @@ pnpm update <pkg> --save-catalog --latest
 
 There is no published internal version to pin; workspace packages depend on one another with `"workspace:*"`.
 
+### `dependencies` is what runs, `devDependencies` is what doesn't
+
+List an internal package under `dependencies` when the consumer imports it at runtime, and under `devDependencies` when it needs only its types (`import type`), its tests, or its tooling. `packages/client` is the example: it re-exports `@repo/backend` types, so `@repo/backend` is a dev dependency.
+
+CI depends on this split. PR checks run Storybook's Chromium smoke only when a change reaches `tools/storybook` over `dependencies` edges (`pnpm --filter-prod`). A runtime import listed under `devDependencies` therefore skips that run without any error. An unused edge under `dependencies` does the opposite and runs Chromium for changes that cannot reach the bundle.
+
 ## Live types: the `@repo/source` condition
 
 Node-side packages expose source to in-repository consumers and compiled JavaScript to plain Node:

@@ -15,3 +15,7 @@ affected_closure_paths() {
 affected_all_paths() {
   pnpm -r --parseable list --depth -1
 }
+
+affected_prod_closure_paths() {
+  pnpm --filter-prod "...[$1]" --parseable list --depth -1
+}

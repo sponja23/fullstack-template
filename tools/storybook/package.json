@@ -10,7 +10,6 @@
     "test:browser": "node browser-smoke.mjs"
   },
   "dependencies": {
-    "@repo/backend": "workspace:*",
     "@repo/client": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/website": "workspace:*",
