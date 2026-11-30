@@ -82,10 +82,13 @@ const shellPagePrefixes = [
     "pages-account",
     "pages-superadmin-",
 ];
+// GitHub's ubuntu-latest runners have four vCPUs.
+const concurrency = 4;
 const browser = await chromium.launch();
 const failures = [];
+const queue = [...storyIds];
 
-for (const id of storyIds) {
+async function visit(id) {
     const page = await browser.newPage();
     const errors = [];
     try {
@@ -140,6 +143,12 @@ for (const id of storyIds) {
     console.log(`${errors.length === 0 ? "✓" : "✗"} ${id}`);
     if (errors.length > 0) failures.push({ id, errors });
 }
+
+async function drain() {
+    for (let id = queue.shift(); id !== undefined; id = queue.shift()) await visit(id);
+}
+
+await Promise.all(Array.from({ length: concurrency }, drain));
 
 await browser.close();
 server.close();
