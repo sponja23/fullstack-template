@@ -61,7 +61,7 @@ jobs:
         run: .github/scripts/affected-packages.sh "${BASE_SHA}"
 
       - name: Install Chromium
-        if: ${{ steps.affected.outputs.storybook == 'true' }}
+        if: ${{ steps.affected.outputs.storybook_browser == 'true' }}
         working-directory: tools/storybook
         run: pnpm exec playwright install --with-deps chromium
 
@@ -101,3 +101,5 @@ jobs:
       - name: "@repo/storybook"
         if: ${{ !cancelled() && steps.affected.outputs.storybook == 'true' }}
         uses: ./tools/storybook/ci/checks
+        with:
+          browser: ${{ steps.affected.outputs.storybook_browser == 'true' }}
